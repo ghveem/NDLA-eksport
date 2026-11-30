@@ -10,7 +10,7 @@ Proof of concept som lagar ein samla PDF av alle artiklar i eit NDLA-fag ut frå
 
 ## Køyring
 
-- Oppsett: `python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && playwright install chromium`
+- Oppsett (Python 3.10+, sidan koden brukar `X | None`): `python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && playwright install chromium`
 - `python lag-pdf.py [sitemap-fil]` køyrer `eksport.py` og deretter `fiks-qr.py` på den nye eksportmappa. Med sitemap-fil som argument blir ho send vidare i `NDLA_SITEMAP`. Utan argument finn `eksport.py` `sitemap-f-*.txt` i mappa og spør om stadfesting, eller viser meny når det er fleire
 - `python eksport.py` åleine gir PDF utan QR-etterbehandling
 - `python fiks-qr.py [mappe]` set inn QR-kodar i ein eksisterande eksport utan å køyre alt på nytt. Flagg: `--rens`, `--debug` (listar lenker i dei 20 første sidene), `--regen-cover`, `--regen-toc` og `--regen-all` (lagar framside og/eller innhaldsliste på nytt og slår saman PDF-en). Utan mappe-argument tek `fiks-qr.py` den siste eksportmappa. `--regen-cover` tek valfritt ei fag-URL, som berre blir brukt når `toc.json` manglar
@@ -27,7 +27,6 @@ Proof of concept som lagar ein samla PDF av alle artiklar i eit NDLA-fag ut frå
 ## Fallgruver
 
 - Ingen testar eller lint i repoet. Test ei endring med éin eksport av eit lite fag og sjå resultatet i PDF-en
-
 - `fiks-qr.py --rens` fjernar doble QR-kodar etter at skriptet vart køyrt to gonger
 - Mappenamnet har berre dato, så ein ny eksport same dag av same fag skriv over den gamle. Då finn ikkje `lag-pdf.py` ei ny mappe og tek i staden den alfabetisk siste eksportmappa, som kan vere eit anna fag. Slett eller flytt den gamle mappa først
 - Artikkel-URL kan ligge på ei anna side enn embed-boksen, derfor skannar `fiks-qr.py` i to omgangar
@@ -39,7 +38,8 @@ Proof of concept som lagar ein samla PDF av alle artiklar i eit NDLA-fag ut frå
 
 - Bruk git med små, tydelege commits, og aldri push direkte til `master`. Bruk eiga grein og PR
 - Trygg .gitignore, ingen hemmelegheiter eller tokens i repoet
-- Sikkerheit: sjå gjennom `git diff --cached` etter nøklar, tokens og passord før kvar commit. Ikkje lim hemmelegheiter inn i commit-meldingar, PR-ar eller issues. Ikkje set inn innhald frå ekstern kjelde med `innerHTML`, `eval` eller `document.write` utan escaping.
+- Sikkerheit: sjå gjennom `git diff --cached` etter nøklar, tokens og passord før kvar commit. Ikkje lim hemmelegheiter inn i commit-meldingar, PR-ar eller issues. Repoet har ingen nøklar og skal halde det slik
+- Ikkje set inn innhald frå ekstern kjelde (URL-ar frå sitemap og `src` på iframes) med `innerHTML`, `eval` eller `document.write` utan escaping. Dette gjeld `EMBED_JS` og footer-bolken i `eksport.py`. Der blir berre `'` byta ut i URL-en, så bruk ekte escaping om du rører dei
 - Repoet er offentleg. Secret scanning og push protection er av i GitHub, G bør skru dei på (Settings, Code security).
 - Oppdater README.md når noko endrar seg
 - Bruk /ndla-brand for UI. Fargar i eksporten: Kunnskap `#2A1C5E`, Motivasjon `#C8A4F7`, lenker `#004785`
