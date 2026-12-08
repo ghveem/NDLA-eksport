@@ -21,11 +21,13 @@ Proof of concept som lagar ein samla PDF av alle artiklar i eit NDLA-fag ut frå
 - `eksport.py`: les sitemap, rendrar kvar artikkel (`/e/` og `/r/`, ikkje `/f/`) med Playwright til PDF, lagar framside og samlar alt. Lenker får `mtm_source=pdf-eksport&mtm_medium=<filnamn>.pdf`
 - `fiks-qr.py`: PyMuPDF. Erstattar H5P, YouTube, Brightcove og andre iframes med QR-kodar (segno, lokalt) som peikar til artikkelen på ndla.no
 - `lag-pdf.py`: wrapper som køyrer dei to over
+- `build_cover_html`, `build_toc_html` og `_font_face_css` finst i både `eksport.py` og `fiks-qr.py` (for `--regen-*`). Endrar du framside eller innhaldsliste, rett begge stader
 - `fonts/`: Source Serif 4 og Source Sans 3, lasta lokalt via `@font-face`. Manglar mappa, fell eksporten stille attende til systemfontar
 - Utdata: `<fag>-yy-mm-dd/` med samla PDF, `toc.json` (titlar og fag-URL, som `--regen-*` i `fiks-qr.py` les) og `sider/` (`0000_cover.pdf`, `0000_toc.pdf` og ei PDF per artikkel). Alt dette, og `sitemap-*.txt`, er i .gitignore
 
 ## Fallgruver
 
+- `requirements.txt` brukar `>=` utan lockfil, så versjonar kan flytte seg mellom installasjonar
 - Ingen testar eller lint i repoet. Test ei endring med éin eksport av eit lite fag og sjå resultatet i PDF-en
 - `fiks-qr.py --rens` fjernar doble QR-kodar etter at skriptet vart køyrt to gonger
 - Mappenamnet har berre dato, så ein ny eksport same dag av same fag skriv over den gamle. Då finn ikkje `lag-pdf.py` ei ny mappe og tek i staden den alfabetisk siste eksportmappa, som kan vere eit anna fag. Slett eller flytt den gamle mappa først
@@ -39,7 +41,7 @@ Proof of concept som lagar ein samla PDF av alle artiklar i eit NDLA-fag ut frå
 - Bruk git med små, tydelege commits, og aldri push direkte til `master`. Bruk eiga grein og PR
 - Trygg .gitignore, ingen hemmelegheiter eller tokens i repoet
 - Sikkerheit: sjå gjennom `git diff --cached` etter nøklar, tokens og passord før kvar commit. Ikkje lim hemmelegheiter inn i commit-meldingar, PR-ar eller issues. Repoet har ingen nøklar og skal halde det slik
-- Ikkje set inn innhald frå ekstern kjelde (URL-ar frå sitemap og `src` på iframes) med `innerHTML`, `eval` eller `document.write` utan escaping. Dette gjeld `EMBED_JS` og footer-bolken i `eksport.py`. Der blir berre `'` byta ut i URL-en, så bruk ekte escaping om du rører dei
+- Ikkje set inn innhald frå ekstern kjelde (URL-ar frå sitemap og `src` på iframes) med `innerHTML`, `eval` eller `document.write` utan escaping. Dette gjeld `EMBED_JS` (`box.innerHTML` med `src`, `poster` og lenke frå sida), footer-bolken i `render_to_pdf` (der blir berre `'` byta ut i URL-en) og `build_toc_html` og `build_cover_html` (titlar, beskriving og bilete-URL frå oEmbed og OG-metadata set rett inn i HTML, i begge filene). Bruk ekte escaping om du rører dei
 - Repoet er offentleg. Secret scanning og push protection er av i GitHub, G bør skru dei på (Settings, Code security).
 - Oppdater README.md når noko endrar seg
 - Bruk /ndla-brand for UI. Fargar i eksporten: Kunnskap `#2A1C5E`, Motivasjon `#C8A4F7`, lenker `#004785`
